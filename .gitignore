@@ -7,3 +7,4 @@ bin/capstone_pipeline
 *.o
 .idea/
 .vscode/
+artifacts/*.png

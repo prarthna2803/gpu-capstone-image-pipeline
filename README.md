@@ -87,7 +87,9 @@ requirements.txt
 PROJECT_DESCRIPTION.md
 ```
 
-## Quick start
+## Build and run
+
+Full OS-specific install: [`INSTALL`](INSTALL). Host C++ follows the [Google C++ Style Guide](https://google.github.io/styleguide/cppguide.html) (2-space indent, PascalCase functions, `kCamelCase` constants, no `using namespace`). CUDA keywords (`__global__`, `__shared__`, `__constant__`) are required by the language.
 
 ```bash
 python3 -m venv .venv
@@ -96,16 +98,47 @@ pip install -r requirements.txt
 ./run.sh
 ```
 
-Full OS-specific instructions: [`INSTALL`](INSTALL).
+| File | Role |
+| --- | --- |
+| `Makefile` | `make apple` (default) or `make cuda` |
+| `run.sh` | Detects NVIDIA vs Apple and runs the matching binary |
+| `requirements.txt` | PyTorch, Pillow, NumPy |
+
+## Command-line arguments
+
+Both programs take flags that change input, output, and how many GPU iterations are timed.
+
+Apple GPU / PyTorch:
 
 ```bash
-# custom image
-python src/run_apple_gpu.py --input path/to/image.png
-
-# NVIDIA lab
-make cuda
-./bin/capstone_pipeline.exe data/sipi_4.2.03_mandrill.png
+python src/run_apple_gpu.py --help
+./run.sh --input data/sipi_4.2.03_mandrill.png --iterations 30
+./run.sh --output-dir output --scales 256 512 1024 2048
 ```
+
+| Flag | Meaning |
+| --- | --- |
+| `--input PATH` | RGB image (default: SIPI mandrill) |
+| `--output-dir DIR` | Where PNG, CSV, and log files are written |
+| `--iterations N` | Timed GPU iterations after warm-up |
+| `--scales N N ...` | Square sizes for the large-image sweep |
+| `--help` | Print usage |
+
+NVIDIA CUDA:
+
+```bash
+make cuda
+./bin/capstone_pipeline.exe --help
+./bin/capstone_pipeline.exe --input data/sipi_4.2.03_mandrill.png --iterations 20 --output-dir output
+```
+
+| Flag | Meaning |
+| --- | --- |
+| `--input PATH` | RGB image |
+| `--output-dir DIR` | Artifact directory |
+| `--iterations N` | Timed GPU iterations |
+| `--width N`, `--height N` | Synthetic size if the image is missing |
+| `--help` | Print usage |
 
 ## Presentation and Coursera form
 

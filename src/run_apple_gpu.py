@@ -234,6 +234,8 @@ def make_bar_chart(rows: list[tuple[str, float]], path: Path, title: str) -> Non
 
 
 def run_pipeline(args: argparse.Namespace) -> None:
+    global OUTPUT_DIR
+    OUTPUT_DIR = Path(args.output_dir)
     ensure_dirs()
     device = select_device()
     hw = gpu_hardware_report(device)
@@ -355,9 +357,24 @@ def run_pipeline(args: argparse.Namespace) -> None:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="GPU Gaussian + Sobel image pipeline")
-    parser.add_argument("--input", help="Path to an RGB image (default: SIPI mandrill if present)")
-    parser.add_argument("--iterations", type=int, default=20, help="Timed iterations after warm-up")
+    parser = argparse.ArgumentParser(
+        description="GPU Gaussian + Sobel image pipeline (Apple MPS / CUDA)"
+    )
+    parser.add_argument(
+        "--input",
+        help="Path to an RGB image (default: data/sipi_4.2.03_mandrill.png)",
+    )
+    parser.add_argument(
+        "--output-dir",
+        default=str(OUTPUT_DIR),
+        help="Directory for PNG, CSV, and log artifacts (default: output/)",
+    )
+    parser.add_argument(
+        "--iterations",
+        type=int,
+        default=20,
+        help="Timed iterations after warm-up (default: 20)",
+    )
     parser.add_argument(
         "--scales",
         type=int,

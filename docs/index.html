@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>GPU Image Pipeline — Capstone Demo</title>
+  <style>
+    :root { --bg:#07111f; --card:#122036; --text:#f4f7ff; --muted:#9aa8c2; --g:#3ddc97; --b:#6ea8ff; }
+    html,body { margin:0; height:100%; background:var(--bg); color:var(--text); font-family: Calibri, Arial, sans-serif; }
+    .slide { display:none; box-sizing:border-box; min-height:100vh; padding:48px 64px; }
+    .slide.on { display:block; }
+    h1 { font-size:42px; margin:0 0 16px; }
+    h2 { font-size:32px; margin:0 0 24px; }
+    p,li { font-size:22px; line-height:1.45; color:var(--muted); }
+    .g { color:var(--g); }
+    .row { display:flex; gap:24px; }
+    .card { background:var(--card); border-radius:14px; padding:24px; flex:1; }
+    .stats { display:flex; gap:20px; margin-top:36px; }
+    .stat { background:var(--card); border-radius:14px; padding:20px 28px; min-width:180px; }
+    .stat b { display:block; font-size:36px; color:var(--g); }
+    img { max-width:100%; border-radius:12px; }
+    .nav { position:fixed; bottom:16px; right:24px; color:var(--muted); font-size:14px; }
+  </style>
+</head>
+<body>
+<section class="slide on">
+  <p class="g">CUDA AT SCALE FOR THE ENTERPRISE</p>
+  <h1>GPU-Accelerated 2D Image Processing Pipeline</h1>
+  <p>5×5 Gaussian blur chained into Sobel edges, timed on an Apple M1 GPU, with matching CUDA C++ kernels.</p>
+  <div class="stats">
+    <div class="stat"><b>12.32×</b>GPU speedup vs CPU</div>
+    <div class="stat"><b>0.821 ms</b>GPU Gaussian</div>
+    <div class="stat"><b>≤ 1</b>Max pixel error</div>
+  </div>
+  <p>Prarthna Sharma · 7-minute demonstration</p>
+</section>
+<section class="slide">
+  <h2>Why this project</h2>
+  <div class="row">
+    <div class="card"><h3 class="g">Personal goal</h3><p>GPU preprocessing for computer vision. Convolution is the operator I will keep using after this course.</p></div>
+    <div class="card"><h3 class="g">Course mapping</h3><p>2D grids, constant memory, shared-memory tiling, chained kernels, GPU timing barriers. Non-NVIDIA GPUs are allowed by the spec.</p></div>
+  </div>
+</section>
+<section class="slide">
+  <h2>The pipeline</h2>
+  <p>USC SIPI mandrill 4.2.03 · 512×512 RGB</p>
+  <div class="row">
+    <div class="card"><b class="g">1</b><p>Load RGB onto the GPU</p></div>
+    <div class="card"><b class="g">2</b><p>Gaussian 5×5</p></div>
+    <div class="card"><b class="g">3</b><p>Sobel edges</p></div>
+    <div class="card"><b class="g">4</b><p>CPU check + CSV</p></div>
+  </div>
+</section>
+<section class="slide">
+  <h2>How the GPU runs this</h2>
+  <div class="row">
+    <div class="card"><h3 class="g">Apple M1 (demonstrated)</h3><p>torch.device("mps") · tensor.to("mps") · F.conv2d as Metal kernels · torch.mps.synchronize()</p></div>
+    <div class="card"><h3 class="g">NVIDIA CUDA</h3><p>__constant__ taps · 16×16 blocks · 20×20 shared tile · Sobel on device memory · cudaEventElapsedTime</p></div>
+  </div>
+</section>
+<section class="slide">
+  <h2>Proof it ran</h2>
+  <img src="../output/comparison_grid.png" alt="Before and after: input, CPU blur, GPU blur, Sobel edges">
+</section>
+<section class="slide">
+  <h2>Measured on Apple M1 GPU</h2>
+  <p>CPU 10.109 ms → GPU 0.821 ms (12.32×). Sobel 0.829 ms. Error 1.</p>
+  <p>Scaling: 256² 151 MPix/s · 1024² 460 MPix/s · 2048² 438 MPix/s. Larger images keep the GPU busy.</p>
+</section>
+<section class="slide">
+  <h2>Course ideas in the code</h2>
+  <div class="row">
+    <div class="card"><h3 class="g">2D launch</h3><p>16×16 blocks, one pixel per thread.</p></div>
+    <div class="card"><h3 class="g">Constant + shared</h3><p>5×5 taps in __constant__; 20×20 halo in __shared__.</p></div>
+  </div>
+</section>
+<section class="slide">
+  <h2>Reproduce</h2>
+  <p class="g">python3 -m venv .venv && pip install -r requirements.txt && ./run.sh --input data/sipi_4.2.03_mandrill.png</p>
+  <p>Look for Compute device: mps in output/execution.log. Thank you.</p>
+</section>
+<div class="nav">← → or click · <span id="n">1</span>/8</div>
+<script>
+const s=[...document.querySelectorAll('.slide')]; let i=0;
+function show(k){ i=(k+s.length)%s.length; s.forEach((el,j)=>el.classList.toggle('on',j===i)); document.getElementById('n').textContent=i+1; }
+document.addEventListener('keydown', e=>{ if(e.key==='ArrowRight'||e.key===' ') show(i+1); if(e.key==='ArrowLeft') show(i-1); });
+document.addEventListener('click', ()=>show(i+1));
+</script>
+</body>
+</html>
