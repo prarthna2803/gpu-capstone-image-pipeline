@@ -26,7 +26,7 @@ git push -u origin main
 3. Open the GitHub page, confirm **Public**, then paste that URL (example shape):
 
 ```
-https://github.com/YOUR_GITHUB_USERNAME/gpu-capstone-image-pipeline
+https://github.com/prarthna2803/gpu-capstone-image-pipeline
 ```
 
 Reviewers must be able to open it without logging in.

@@ -5,7 +5,7 @@ Paste these into the assignment form. Replace `YOUR_PUBLIC_REPO_URL` after you p
 ## 1. URL pointing to a code repository
 
 ```
-YOUR_PUBLIC_REPO_URL
+https://github.com/prarthna2803/gpu-capstone-image-pipeline
 ```
 
 The repository must be **public**. Reviewers cannot open private GitHub repos or Cursor-only remotes.
