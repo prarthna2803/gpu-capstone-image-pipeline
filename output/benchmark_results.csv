@@ -1,0 +1,8 @@
+Implementation,Width,Height,ExecutionTime_ms,Speedup_vs_CPU,MaxPixelError,MPixels_per_sec
+CPU_PyTorch,512,512,10.1092,1.0,0,25.93
+GPU_Conv2D,512,512,0.8205,12.32,1,319.48
+GPU_Sobel,512,512,0.8293,N/A,0,316.12
+GPU_Conv2D_scale_256,256,256,0.4335,N/A,N/A,151.19
+GPU_Conv2D_scale_512,512,512,1.2203,N/A,N/A,214.82
+GPU_Conv2D_scale_1024,1024,1024,2.2797,N/A,N/A,459.96
+GPU_Conv2D_scale_2048,2048,2048,9.5729,N/A,N/A,438.14

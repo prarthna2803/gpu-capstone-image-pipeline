@@ -1,0 +1,37 @@
+=== GPU Capstone: 2D Image Processing Pipeline ===
+Python: 3.14.5
+PyTorch: 2.15.0
+Host: Darwin 24.6.0 (arm64)
+Compute device: mps
+GPU API: Metal Performance Shaders (Apple Silicon)
+MPS built: True
+SoC: Apple M1
+Chipset Model: Apple M1
+Total Number of Cores: 7
+Metal Support: Metal 3
+Input image: data/sipi_4.2.03_mandrill.png
+Resolution: 512x512 RGB
+Timed iterations: 20
+
+GPU work:
+  - 5x5 Gaussian convolution (depthwise, replicate padding)
+  - chained Sobel Gx/Gy magnitude on GPU-resident tensors
+  - torch.mps.synchronize() hardware barrier around timings
+CPU 2D convolution:            10.109 ms
+GPU 2D convolution (mps): 0.821 ms  (12.32x vs CPU)
+GPU Sobel edges:               0.829 ms
+Max pixel error (CPU vs GPU):  1  (tolerance <= 1)
+Resolution scaling:
+  256x256: 0.433 ms (151.2 MPix/s)
+  512x512: 1.220 ms (214.8 MPix/s)
+  1024x1024: 2.280 ms (460.0 MPix/s)
+  2048x2048: 9.573 ms (438.1 MPix/s)
+
+Artifacts:
+  output/input_used.png
+  output/cpu_output.png
+  output/gpu_output.png
+  output/sobel_edges.png
+  output/comparison_grid.png
+  output/benchmark_chart.png
+  output/benchmark_results.csv

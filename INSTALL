@@ -1,0 +1,111 @@
+INSTALL
+=======
+
+GPU-Accelerated 2D Image Processing Pipeline
+CUDA at Scale for the Enterprise — independent capstone
+
+This project runs on Apple Silicon GPUs (PyTorch MPS / Metal) without an
+NVIDIA driver, and on NVIDIA GPUs via the CUDA C++ kernels in src/.
+
+
+1. Apple Silicon / macOS (demonstrated hardware)
+------------------------------------------------
+
+Requirements
+  - macOS 12.3 or later (Metal GPU)
+  - Apple M-series SoC
+  - Python 3.10 or later
+
+Commands
+
+    cd gpu-capstone-image-pipeline
+    python3 -m venv .venv
+    source .venv/bin/activate
+    pip install -r requirements.txt
+    chmod +x run.sh
+    ./run.sh
+
+Or, equivalent Makefile target:
+
+    make apple PYTHON=.venv/bin/python
+
+PyTorch uses the Apple GPU through Metal Performance Shaders:
+
+    torch.device("mps")
+    tensor.to("mps")
+    torch.nn.functional.conv2d(...)   # compiled to MPS / Metal GPU kernels
+    torch.mps.synchronize()           # wait for the GPU before stopping the clock
+
+Confirm the GPU is actually used: output/execution.log must contain
+"Compute device: mps" and a Chipset Model from system_profiler.
+
+
+2. NVIDIA Linux / Coursera CUDA lab
+-----------------------------------
+
+Requirements
+  - NVIDIA GPU + CUDA toolkit (nvcc)
+  - OpenCV 4 development packages
+  - g++ compatible with the installed CUDA version
+
+Ubuntu / Coursera-style packages
+
+    sudo apt-get update
+    sudo apt-get install -y build-essential pkg-config libopencv-dev
+
+Build and run
+
+    make cuda
+    ./bin/capstone_pipeline.exe data/sipi_4.2.03_mandrill.png
+
+./run.sh selects this path automatically when nvcc and OpenCV are present.
+
+How the NVIDIA GPU is used
+  - cudaMalloc / cudaMemcpy move the image to device memory
+  - cudaMemcpyToSymbol copies the 5x5 Gaussian into __constant__ memory
+  - conv2dGlobalKernel: 16x16 thread blocks, global + constant memory
+  - conv2dSharedKernel: 20x20 halo tile in __shared__ memory
+  - sobelEdgeKernel runs on the blurred device buffer (no extra host copy)
+  - cudaEventRecord / cudaEventElapsedTime measure kernel time on the GPU
+
+
+3. NVIDIA GPU through PyTorch (optional)
+----------------------------------------
+
+If CUDA-enabled PyTorch is installed, src/run_apple_gpu.py will select
+torch.device("cuda") when MPS is not available.
+
+    pip install torch --index-url https://download.pytorch.org/whl/cu124
+    python src/run_apple_gpu.py --input data/sipi_4.2.03_mandrill.png
+
+
+4. Expected artifacts
+---------------------
+
+After a successful run, output/ contains:
+
+    execution.log
+    benchmark_results.csv
+    input_used.png
+    cpu_output.png
+    gpu_output.png
+    sobel_edges.png
+    comparison_grid.png
+    benchmark_chart.png
+
+
+5. Troubleshooting
+------------------
+
+"Compute device: cpu"
+  MPS is not available. On macOS, install an official PyTorch wheel
+  (not a CPU-only build) and confirm torch.backends.mps.is_available().
+
+nvcc: command not found
+  Expected on a Mac without the CUDA toolkit. Use the Apple path above.
+
+OpenCV not found during make cuda
+  Install libopencv-dev or point pkg-config at your OpenCV prefix.
+
+Permission denied on ./run.sh
+  chmod +x run.sh
